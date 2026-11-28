@@ -86,3 +86,29 @@ Karar: sistem 3 kanal modelle devam ediyor (tek goruntu hedefi + daha yuksek rec
 - Yedek: ~/sunum_yedek.tar.gz (367 MB: checkpoints, sunum, 4 Maxar tif) USB "oralcan"a kopyalandi, cmp ile dogrulandi
 - Canli komutlar: sunum/CANLI_AKIS.md | yedek gorseller: sunum/yedek/ (git disi)
 - Sirada: slayt dosyasi (10 slayt), juri sorulari, tez saha tablosuna 2022 kontrol sutunlari (guclu 17, kapanan 51, temizleme 322 m)
+
+## 2026-11-28: V4 repo (Meyusun/disaster-routing) kurulum denemesi
+
+### Dosya kontrolu (V3)
+- checkpoints/best_model.pth: 119M, checkpoints/post_best.pth: 119M - mevcut
+- ~/sunum_yedek.tar.gz: 367M - mevcut
+- inputs/ 4 Maxar tif - hepsi mevcut (2022-07-26, 2023-02-11, 2023-02-28, 2023-02-07 Islahiye)
+
+### V4 klonu ve veri
+- ~/disaster-routing icinde v4 dali checkout edildi. data/emsr648 v4 dalinda yoktu; veri repo'nun KENDI icinde ama `faz3-siamese` dalinda git ile takipliydi (tasinmamis). `git --work-tree=/tmp/... checkout faz3-siamese -- data/emsr648` ile cikarilip v4'un (gitignore'li) data/ klasorune KOPYALANDI (tasima degil; faz3-siamese'teki veri ve v4'un git index'i etkilenmedi).
+
+### pytest (tests/)
+- Veri kopyalanmadan once: 12 passed, 1 skipped, 1 failed (test_emsr_verisi_var basarisiz)
+- Veri kopyalandiktan sonra: 13 passed, 1 skipped, 0 failed (kalan skip: test_T6 - checkpoints v4'e kopyalanmadigi icin)
+
+### scripts.run_emsr AOI17
+- Hasarsiz rota 4270 m; R=10 -> 4352 m; R=25 -> 4522 m; R=40 -> 4522 m. Beklenenle ayni (4270 m / R=25 icin 4522 m).
+
+### README eksikleri
+- Var olan conda env icin environment.yml senkron adimi yok (pytest env'de yoktu)
+- checkpoints/ (post_best.pth, best_model.pth) kopyalama adimi yok -> T6 atlaniyor
+- data/emsr648'in v4'te olmadigi, "eski repodan kopyala" dedigi yerin aslinda ayni .git'in baska bir dali oldugu yazilmamis
+- v4 klonu ayni dizinde (~/disaster-routing) eski faz3-siamese checkout'uyla cakisiyor
+
+### Aciklanamayan nokta
+- 13 passed (burada) ile Meyusun'un bildirdigi 10 passed arasindaki fark aciklanamadi; checkpoints eksikligi sadece T6'nin atlanmasini aciklar, sayi farkinin tamamini aciklamiyor. Meyusun'dan `pytest --collect-only -q` ciktisi ve `git log -1` istenecek.
